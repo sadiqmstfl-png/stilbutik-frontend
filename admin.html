@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Stil Butik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #FAF8F5;
+      --beige:      #F2EBE0;
+      --beige-mid:  #E8DDD0;
+      --white:      #FFFFFF;
+      --text:       #1A1A1A;
+      --text-mid:   #4A4A4A;
+      --text-muted: #888888;
+      --gold:       #C9A96E;
+      --gold-dark:  #A8844A;
+      --border:     #E8E0D5;
+      --danger:     #DC2626;
+      --danger-bg:  #FEF2F2;
+      --success:    #16A34A;
+      --success-bg: #F0FDF4;
+      --shadow-sm:  0 1px 4px rgba(0,0,0,0.07);
+      --shadow:     0 4px 20px rgba(0,0,0,0.09);
+      --shadow-lg:  0 12px 40px rgba(0,0,0,0.12);
+      --radius-sm:  8px;
+      --radius:     14px;
+      --transition: all 0.25s ease;
+    }
+
+    html, body { height: 100%; font-family: 'Poppins', sans-serif; background: var(--cream); color: var(--text); }
+    button { font-family: inherit; cursor: pointer; }
+    input, select, textarea { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* =============================== LOGIN =============================== */
+    #login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #FAF8F5 0%, #F2EBE0 100%);
+      padding: 24px;
+    }
+
+    .login-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .login-logo img {
+      height: 64px;
+      width: auto;
+    }
+    .login-tagline {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+
+    .login-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .login-sub { font-size: 13px; color: var(--text-muted); font-weight: 300; margin-bottom: 28px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-mid);
+      margin-bottom: 7px;
+      letter-spacing: 0.03em;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text);
+      background: var(--white);
+      transition: var(--transition);
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,169,110,0.15);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 16px;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      background: var(--text);
+      color: var(--white);
+      border: none;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 8px;
+    }
+    .btn-login:hover { background: #333; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+    .btn-login:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    .error-msg {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FCA5A5;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    /* =============================== HEADER =============================== */
+    #dashboard-view { display: none; min-height: 100vh; flex-direction: column; }
+    #dashboard-view.visible { display: flex; }
+
+    .admin-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 64px;
+    }
+    .admin-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-logo span {
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--gold);
+      color: var(--white);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .header-view-site {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-mid);
+      padding: 7px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      transition: var(--transition);
+    }
+    .header-view-site:hover { border-color: var(--text); color: var(--text); }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-mid);
+    }
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-logout {
+      padding: 7px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-mid);
+      background: none;
+      transition: var(--transition);
+    }
+    .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* =============================== MAIN =============================== */
+    .admin-main {
+      flex: 1;
+      padding: 36px 28px 60px;
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+    .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 300; }
+
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 24px;
+      background: var(--gold);
+      color: var(--white);
+      border: none;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: var(--transition);
+      box-shadow: 0 4px 16px rgba(201,169,110,0.3);
+    }
+    .btn-add:hover { background: var(--gold-dark); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(201,169,110,0.38); }
+    .btn-add svg { width: 16px; height: 16px; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-icon-wrap {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--beige);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .stat-num { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-weight: 400; }
+
+    /* Search + filter toolbar */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      color: var(--text-muted);
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--white);
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,169,110,0.12); }
+    .filter-select {
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--white);
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+      min-width: 150px;
+    }
+    .filter-select:focus { border-color: var(--gold); }
+
+    /* Table */
+    .table-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .products-table { width: 100%; border-collapse: collapse; }
+    .products-table thead tr {
+      background: var(--cream);
+      border-bottom: 1px solid var(--border);
+    }
+    .products-table th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .products-table td {
+      padding: 14px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-light, #F5F0EA);
+      vertical-align: middle;
+    }
+    .products-table tbody tr:last-child td { border-bottom: none; }
+    .products-table tbody tr:hover { background: #FDFCFA; }
+
+    .td-num { color: var(--text-muted); font-weight: 500; width: 40px; }
+    .td-img { width: 64px; }
+    .product-thumb {
+      width: 52px; height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--beige);
+      display: block;
+    }
+    .product-thumb-placeholder {
+      width: 52px; height: 52px;
+      border-radius: 10px;
+      background: var(--beige);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .td-name { max-width: 220px; }
+    .product-name-cell { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .product-desc-cell {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 300;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+    .price-text { font-weight: 700; color: var(--gold-dark); font-size: 14px; }
+    .price-original { font-size: 11px; color: var(--text-muted); text-decoration: line-through; display: block; font-weight: 400; }
+    .price-sale { font-weight: 700; color: var(--danger); font-size: 14px; display: block; }
+    .cat-pill {
+      display: inline-block;
+      background: var(--beige);
+      color: var(--text-mid);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+    .badge-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      letter-spacing: 0.05em;
+    }
+    .badge-new { background: #EFF6FF; color: #1D4ED8; }
+    .badge-sale { background: #FEF2F2; color: #DC2626; }
+    .badge-none { color: var(--text-muted); font-size: 12px; }
+
+    .td-actions { white-space: nowrap; }
+    .btn-edit, .btn-delete {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1.5px solid;
+      transition: var(--transition);
+      margin-right: 6px;
+    }
+    .btn-edit { border-color: var(--border); color: var(--text-mid); background: none; }
+    .btn-edit:hover { border-color: var(--gold); color: var(--gold-dark); background: rgba(201,169,110,0.06); }
+    .btn-delete { border-color: var(--border); color: var(--text-muted); background: none; }
+    .btn-delete:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+    .btn-edit svg, .btn-delete svg { width: 13px; height: 13px; }
+
+    .empty-row, .loading-row, .error-row {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 300;
+    }
+    .error-row { color: var(--danger); }
+
+    /* =============================== MODAL =============================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,8,6,0.55);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+      display: none;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes modalIn {
+      from { opacity:0; transform: scale(0.94) translateY(16px); }
+      to   { opacity:1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px 0;
+      margin-bottom: 24px;
+    }
+    .modal-title-text { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .modal-close {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--beige);
+      color: var(--text-mid);
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .modal-close:hover { background: var(--beige-mid); color: var(--text); }
+
+    .modal-body { padding: 0 28px; }
+    .modal-footer {
+      padding: 20px 28px 28px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+    .btn-cancel {
+      padding: 11px 22px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-mid);
+      background: none;
+      transition: var(--transition);
+    }
+    .btn-cancel:hover { border-color: var(--text-mid); color: var(--text); }
+    .btn-save {
+      padding: 11px 28px;
+      background: var(--text);
+      color: var(--white);
+      border: none;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .btn-save:hover { background: #333; transform: translateY(-1px); }
+    .btn-save:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    /* Image upload */
+    .img-input-tabs {
+      display: flex;
+      gap: 0;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .img-tab {
+      flex: 1;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      background: var(--cream);
+      color: var(--text-muted);
+      border: none;
+      transition: var(--transition);
+    }
+    .img-tab.active { background: var(--text); color: var(--white); }
+
+    .img-tab-content { display: none; }
+    .img-tab-content.active { display: block; }
+
+    .file-drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .file-drop-zone:hover { border-color: var(--gold); background: rgba(201,169,110,0.04); }
+    .file-drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .file-drop-icon { font-size: 28px; margin-bottom: 8px; }
+    .file-drop-text { font-size: 13px; color: var(--text-mid); font-weight: 400; }
+    .file-drop-sub  { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    .stab { padding: 13px 20px; border: none; background: none; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2.5px solid transparent; transition: all 0.18s; white-space: nowrap; }
+    .stab.active { color: var(--text); border-bottom-color: var(--text); }
+    .stab:hover:not(.active) { color: var(--text); }
+    .settings-slot { display: flex; gap: 16px; align-items: center; padding: 18px; background: var(--beige); border-radius: var(--radius-sm); border: 1.5px solid var(--border); }
+    .settings-preview { width: 110px; height: 76px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #e8e4e0; flex-shrink: 0; }
+    .settings-cat-row { display: flex; gap: 14px; align-items: center; padding: 14px 16px; background: var(--beige); border-radius: var(--radius-sm); border: 1.5px solid var(--border); }
+    .settings-cat-preview { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #e8e4e0; flex-shrink: 0; }
+    .settings-file-btn { display: inline-flex; align-items: center; gap: 5px; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 100px; font-size: 11px; font-weight: 600; cursor: pointer; color: var(--text-mid); white-space: nowrap; background: var(--white); transition: var(--transition); }
+    .settings-file-btn:hover { border-color: var(--text); color: var(--text); }
+    .color-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .color-swatch-admin { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: 0 0 0 2px transparent; transition: all 0.2s; position: relative; flex-shrink: 0; }
+    .color-swatch-admin:hover { transform: scale(1.1); }
+    .color-swatch-admin.in-list { box-shadow: 0 0 0 2.5px var(--gold); }
+    .color-swatch-admin.active-color { box-shadow: 0 0 0 3px var(--text); }
+    .color-rm-btn { position: absolute; top: -3px; right: -3px; width: 15px; height: 15px; background: var(--danger); color: #fff; border-radius: 50%; font-size: 8px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; padding: 0; opacity: 0; transition: opacity 0.15s; }
+    .color-swatch-admin:hover .color-rm-btn { opacity: 1; }
+    .btn-add-color { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1.5px dashed var(--border); border-radius: 100px; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; background: none; transition: var(--transition); white-space: nowrap; }
+    .btn-add-color:hover { border-color: var(--gold); color: var(--gold-dark); }
+    .color-custom-popup { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-top: 8px; }
+    .color-img-panel { background: var(--beige); border-radius: var(--radius-sm); padding: 14px; border: 1.5px solid var(--border); margin-top: 10px; }
+    .color-swatch-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+    .color-swatch-name { font-size: 10px; font-weight: 500; color: var(--text-muted); white-space: nowrap; transition: color 0.15s; }
+    .color-swatch-name.active-name { color: var(--text); font-weight: 700; }
+    .color-panel-label { font-size: 11px; font-weight: 700; color: var(--text-mid); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.03em; }
+    .color-panel-dot { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0; }
+    .size-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .size-pill { padding: 7px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; color: var(--text-mid); background: var(--white); transition: var(--transition); cursor: pointer; }
+    .size-pill:hover { border-color: var(--text-mid); }
+    .size-pill.active { background: var(--text); color: var(--white); border-color: var(--text); }
+    .img-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+    .img-tile { position: relative; aspect-ratio: 3/4; border-radius: var(--radius-sm); overflow: hidden; background: var(--beige); border: 1.5px solid var(--border); }
+    .img-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-tile-cover { position: absolute; top: 5px; left: 5px; background: var(--text); color: var(--white); font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 4px; pointer-events: none; letter-spacing: 0.04em; }
+    .img-tile-rm { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; line-height: 1; transition: background 0.2s; }
+    .img-tile-rm:hover { background: var(--danger); }
+    .img-tile-add { aspect-ratio: 3/4; border: 2px dashed var(--border); border-radius: var(--radius-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; color: var(--text-muted); transition: var(--transition); background: var(--cream); font-size: 24px; }
+    .img-tile-add span { font-size: 11px; font-weight: 500; }
+    .img-tile-add:hover, .img-tile-add.active { border-color: var(--gold); color: var(--gold-dark); background: rgba(201,169,110,0.05); }
+    .img-add-panel { background: var(--beige); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 8px; border: 1.5px solid var(--border); }
+
+    /* =============================== DELETE DIALOG =============================== */
+    .delete-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,8,6,0.55);
+      backdrop-filter: blur(4px);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .delete-overlay.open { display: flex; }
+    .delete-dialog {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 36px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.25s ease;
+    }
+    .delete-icon { font-size: 40px; margin-bottom: 16px; }
+    .delete-dialog h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .delete-dialog p { font-size: 13px; color: var(--text-mid); margin-bottom: 28px; font-weight: 300; line-height: 1.6; }
+    .delete-btns { display: flex; gap: 10px; justify-content: center; }
+    .btn-danger {
+      padding: 11px 24px;
+      background: var(--danger);
+      color: var(--white);
+      border: none;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-danger:hover { background: #B91C1C; }
+    .btn-danger:disabled { opacity: 0.6; cursor: default; }
+
+    /* =============================== TOAST =============================== */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--white);
+      box-shadow: var(--shadow-lg);
+      z-index: 2000;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-success { background: var(--success); }
+    .toast-error   { background: var(--danger); }
+    .toast-info    { background: #1D4ED8; }
+
+    /* =============================== RESPONSIVE =============================== */
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stats-row .stat-card:last-child { grid-column: span 2; }
+      .form-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 0 16px; }
+      .admin-main { padding: 24px 16px 40px; }
+      .products-table th:nth-child(6),
+      .products-table td:nth-child(6) { display: none; }
+    }
+    @media (max-width: 540px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .stats-row .stat-card:last-child { grid-column: span 1; }
+      .products-table th:nth-child(7),
+      .products-table td:nth-child(7) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================ -->
+<!--  LOGIN VIEW                                                       -->
+<!-- ================================================================ -->
+<div id="login-view">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="/logo.png" alt="Stil Butik" />
+    </div>
+    <div class="login-tagline">İdarəetmə Paneli</div>
+
+    <h1 class="login-title">Xoş Gəlmisiniz</h1>
+    <p class="login-sub">Daxil olmaq üçün məlumatlarınızı daxil edin.</p>
+
+    <div id="login-error" class="error-msg" style="display:none"></div>
+
+    <form id="login-form" autocomplete="on">
+      <div class="form-group">
+        <label for="username">İstifadəçi adı</label>
+        <input type="text" id="username" name="username" placeholder="admin" autocomplete="username" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Şifrə</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn-login" id="login-btn">Daxil Ol</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  DASHBOARD VIEW                                                   -->
+<!-- ================================================================ -->
+<div id="dashboard-view">
+
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-inner">
+      <a href="/" class="admin-logo">
+        <img src="/logo.png" alt="Stil Butik" style="height:44px;width:auto;" />
+        <span>Admin</span>
+      </a>
+      <div class="header-right">
+        <a href="/" target="_blank" class="header-view-site">← Ana sayta bax</a>
+        <div class="user-chip">
+          <div class="user-avatar">A</div>
+          <span>Admin</span>
+        </div>
+        <button class="btn-logout" id="logout-btn">Çıxış</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="admin-main">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Məhsullar</h2>
+        <p class="page-sub" id="page-sub-text">Yüklənir...</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn-add" id="settings-btn" style="background:var(--text);gap:7px">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Tənzimləmələr
+        </button>
+        <button class="btn-add" id="add-product-btn">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Yeni Məhsul
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon-wrap">📦</div>
+        <div><div class="stat-num" id="stat-total">—</div><div class="stat-label">Ümumi məhsul</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap">📂</div>
+        <div><div class="stat-num" id="stat-cats">—</div><div class="stat-label">Kateqoriya</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap">🆕</div>
+        <div><div class="stat-num" id="stat-latest" style="font-size:14px;line-height:1.3">—</div><div class="stat-label">Son əlavə edilən</div></div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" class="search-input" id="search-input" placeholder="Məhsul axtar (ad, kateqoriya)..." />
+      </div>
+      <select class="filter-select" id="filter-category">
+        <option value="">Bütün kateqoriyalar</option>
+        <option>Don</option>
+        <option>Bluz</option>
+        <option>Etek</option>
+        <option>Kostyum</option>
+        <option>Xarici Geyim</option>
+        <option>Triko</option>
+        <option>Aksesuar</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Şəkil</th>
+            <th>Ad</th>
+            <th>Qiymət</th>
+            <th>Kateqoriya</th>
+            <th>Nişan</th>
+            <th>Əməliyyatlar</th>
+          </tr>
+        </thead>
+        <tbody id="products-tbody">
+          <tr><td colspan="7" class="loading-row">Məhsullar yüklənir...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- ================================================================ -->
+<!--  ADD / EDIT MODAL                                                 -->
+<!-- ================================================================ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title-text" id="modal-title">Yeni Məhsul Əlavə Et</h3>
+        <div id="draft-bar" style="display:none;margin-top:4px;font-size:11px;color:var(--gold-dark);font-weight:500">
+          📝 Taslak bərpa edildi &nbsp;·&nbsp;
+          <button type="button" onclick="clearDraftAndReset()" style="font-size:11px;color:var(--danger);background:none;border:none;cursor:pointer;font-family:inherit;padding:0">Sil</button>
+        </div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Bağla">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="product-form">
+        <input type="hidden" id="p-id" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Məhsul adı *</label>
+            <input type="text" id="p-name" placeholder="məs. Zərif Midi Don" required />
+          </div>
+          <div class="form-group">
+            <label>İndiki qiymət (₼) *</label>
+            <input type="number" id="p-price" placeholder="149" step="0.01" min="0" required />
+          </div>
+          <div class="form-group">
+            <label>Əvvəlki qiymət (₼)</label>
+            <input type="number" id="p-sale-price" placeholder="189 (boş buraxın — endirim yoxdur)" step="0.01" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Kateqoriya *</label>
+            <select id="p-category" required>
+              <option value="">Seçin...</option>
+              <option value="libaslar">Libaslar</option>
+              <option value="bluz">Bluz və Köynəklər</option>
+              <option value="salvarlar">Şalvarlar</option>
+              <option value="etekler">Ətəklər</option>
+              <option value="kostyumlar">Kostyumlar</option>
+              <option value="destler">Dəstlər</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nişan (badge)</label>
+            <select id="p-badge">
+              <option value="">Yox</option>
+              <option value="Yeni">Yeni</option>
+              <option value="Sale">Sale</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>Stokda olan miqdar</label>
+            <input type="number" id="p-stock" placeholder="0 — stokda yoxdur" min="0" step="1" />
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>Mövcud ölçülər</label>
+            <div class="size-picker" id="size-picker">
+              <button type="button" class="size-pill" data-size="XS">XS</button>
+              <button type="button" class="size-pill" data-size="S">S</button>
+              <button type="button" class="size-pill" data-size="M">M</button>
+              <button type="button" class="size-pill" data-size="L">L</button>
+              <button type="button" class="size-pill" data-size="XL">XL</button>
+              <button type="button" class="size-pill" data-size="XXL">XXL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Şəkillər <span style="font-size:11px;font-weight:300;color:var(--text-muted)"> — İlk şəkil cover olacaq</span></label>
+          <div id="img-grid" class="img-grid"></div>
+          <div id="img-add-panel" class="img-add-panel" style="display:none">
+            <div class="img-input-tabs">
+              <button type="button" class="img-tab active" data-tab="url">🔗 URL ilə</button>
+              <button type="button" class="img-tab" data-tab="file">📁 Fayl yüklə</button>
+            </div>
+            <div class="img-tab-content active" id="tab-url">
+              <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+                <input type="url" id="p-image-url" placeholder="https://example.com/image.jpg" style="flex:1" />
+                <button type="button" id="url-confirm-btn" class="btn-save" style="padding:9px 16px;font-size:12px;white-space:nowrap">Əlavə et</button>
+              </div>
+            </div>
+            <div class="img-tab-content" id="tab-file">
+              <div class="file-drop-zone" id="file-drop-zone" style="margin-top:8px">
+                <input type="file" id="p-image-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple />
+                <div class="file-drop-icon">🖼️</div>
+                <div class="file-drop-text">Şəkil seçmək üçün klikləyin</div>
+                <div class="file-drop-sub">JPG, PNG, WEBP • Birdən çox seçə bilərsiniz</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Fərqli rəng variantları <span style="font-size:11px;font-weight:300;color:var(--text-muted)"> — istəyə görə, hər rəngin öz şəkilləri</span></label>
+          <div id="color-section-inner"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Təsvir</label>
+          <textarea id="p-desc" placeholder="Məhsul haqqında qısa məlumat..."></textarea>
+        </div>
+
+        <div id="form-error" class="error-msg" style="display:none"></div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" id="modal-cancel">Ləğv et</button>
+      <button type="button" class="btn-save" id="modal-save">Əlavə Et</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  DELETE CONFIRM DIALOG                                            -->
+<!-- ================================================================ -->
+<div class="delete-overlay" id="delete-overlay">
+  <div class="delete-dialog">
+    <div class="delete-icon">🗑️</div>
+    <h3>Silmək istədiyinizə əminsiniz?</h3>
+    <p id="delete-msg">Bu məhsul bərpa edilə bilməz.</p>
+    <div class="delete-btns">
+      <button class="btn-cancel" id="delete-cancel">Ləğv et</button>
+      <button class="btn-danger" id="delete-confirm">Bəli, Sil</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  SETTINGS MODAL                                                   -->
+<!-- ================================================================ -->
+<div class="modal-overlay" id="settings-overlay" style="display:none">
+  <div class="modal-card" style="max-width:700px;max-height:90vh;display:flex;flex-direction:column">
+
+    <div class="modal-header" style="flex-shrink:0">
+      <h3 class="modal-title-text">Şəkil İdarəetməsi</h3>
+      <button class="modal-close" id="settings-close">✕</button>
+    </div>
+
+    <!-- Tabs -->
+    <div id="stabs" style="display:flex;border-bottom:1.5px solid var(--border);padding:0 28px;flex-shrink:0">
+      <button type="button" class="stab active" data-tab="hero">Hero</button>
+      <button type="button" class="stab" data-tab="about">Haqqımızda</button>
+      <button type="button" class="stab" data-tab="cats">Kateqoriyalar</button>
+    </div>
+
+    <!-- Tab contents -->
+    <div class="modal-body" style="overflow-y:auto;flex:1">
+
+      <!-- HERO TAB -->
+      <div id="stab-hero" class="stab-content">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px">Ana səhifənin hero (banner) bölməsinin arxa fon şəkli.</p>
+        <div id="si-hero" class="settings-slot"></div>
+      </div>
+
+      <!-- ABOUT TAB -->
+      <div id="stab-about" class="stab-content" style="display:none">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px">"Haqqımızda" bölməsinin sol tərəfindəki şəkil.</p>
+        <div id="si-about" class="settings-slot"></div>
+      </div>
+
+      <!-- CATEGORIES TAB -->
+      <div id="stab-cats" class="stab-content" style="display:none">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">Hər kateqoriyanın şəklini dəyişin.</p>
+        <div id="settings-cat-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer" style="flex-shrink:0">
+      <button type="button" class="btn-cancel" id="settings-cancel">Ləğv et</button>
+      <button type="button" class="btn-save" id="settings-save">Yadda Saxla</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!--  JAVASCRIPT                                                       -->
+<!-- ================================================================ -->
+<script>
+const API = 'https://stilbutik-backend.onrender.com/api';
+let allProducts = [];
+let editingId   = null;
+let deleteId    = null;
+let imgList     = [];   // [{src, file, path}]
+let addPanelOpen = false;
+
+/* ---- Storage helpers ---- */
+const getToken  = ()  => localStorage.getItem('sba_token');
+const setToken  = (t) => localStorage.setItem('sba_token', t);
+const clearToken = () => localStorage.removeItem('sba_token');
+
+function authHeaders() {
+  return { 'Authorization': 'Bearer ' + getToken() };
+}
+
+/* ---- XSS escape ---- */
+function esc(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---- Image URL: handle /uploads/ paths ---- */
+function resolveImg(img) {
+  if (!img) return null;
+  if (img.startsWith('http') || img.startsWith('data:')) return img;
+  if (img.startsWith('/')) return window.location.origin + img;
+  return window.location.origin + '/uploads/' + img;
+}
+
+/* ---- View switching ---- */
+function showLogin() {
+  document.getElementById('login-view').style.display = 'flex';
+  document.getElementById('dashboard-view').classList.remove('visible');
+}
+function showDashboard() {
+  document.getElementById('login-view').style.display = 'none';
+  document.getElementById('dashboard-view').classList.add('visible');
+  loadProducts();
+}
+
+window.addEventListener('load', () => {
+  getToken() ? showDashboard() : showLogin();
+});
+
+/* ---- Handle 401/403 ---- */
+async function checkAuth(res) {
+  if (res.status === 401 || res.status === 403) {
+    clearToken();
+    showLogin();
+    showToast('Sessiyanız bitdi. Yenidən daxil olun.', 'error');
+    return true;
+  }
+  return false;
+}
+
+/* ============================================================ */
+/*  LOGIN                                                        */
+/* ============================================================ */
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const errEl = document.getElementById('login-error');
+  const btn   = document.getElementById('login-btn');
+
+  errEl.style.display = 'none';
+  btn.textContent = 'Yüklənir...';
+  btn.disabled = true;
+
+  try {
+    const res  = await fetch(`${API}/auth/login`, {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Giriş uğursuz oldu.';
+      errEl.style.display = 'block';
+      return;
+    }
+    setToken(data.token);
+    showDashboard();
+  } catch {
+    errEl.textContent = 'Server ilə əlaqə qurulmadı. Server işləyirmi?';
+    errEl.style.display = 'block';
+  } finally {
+    btn.textContent = 'Daxil Ol';
+    btn.disabled = false;
+  }
+});
+
+/* ---- Logout ---- */
+document.getElementById('logout-btn').addEventListener('click', () => {
+  clearToken();
+  showLogin();
+});
+
+/* ============================================================ */
+/*  LOAD PRODUCTS                                               */
+/* ============================================================ */
+async function loadProducts() {
+  const tbody = document.getElementById('products-tbody');
+  tbody.innerHTML = '<tr><td colspan="7" class="loading-row">Məhsullar yüklənir...</td></tr>';
+
+  try {
+    const res = await fetch(`${API}/products`, { headers: authHeaders() });
+    if (await checkAuth(res)) return;
+    allProducts = await res.json();
+    renderTable(allProducts);
+    updateStats(allProducts);
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="7" class="error-row">❌ Server bağlantısı yoxdur. Serveri işə salın.</td></tr>';
+  }
+}
+
+function renderTable(products) {
+  const tbody = document.getElementById('products-tbody');
+  document.getElementById('page-sub-text').textContent = `${products.length} məhsul tapıldı`;
+
+  if (!products.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-row">🔍 Məhsul tapılmadı.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = products.map((p, i) => {
+    const imgHtml = resolveImg(p.image)
+      ? `<img class="product-thumb" src="${esc(resolveImg(p.image))}" alt="${esc(p.name)}" onerror="this.style.opacity='0.3'">`
+      : `<div class="product-thumb-placeholder">👗</div>`;
+
+    const badgeHtml = p.badge
+      ? `<span class="badge-pill ${p.badge === 'Yeni' ? 'badge-new' : 'badge-sale'}">${esc(p.badge)}</span>`
+      : `<span class="badge-none">—</span>`;
+
+    return `
+      <tr>
+        <td class="td-num">${i + 1}</td>
+        <td class="td-img">${imgHtml}</td>
+        <td class="td-name">
+          <div class="product-name-cell">${esc(p.name)}</div>
+          <div class="product-desc-cell">${esc(p.description || '')}</div>
+        </td>
+        <td>${p.salePrice
+          ? `<span class="price-original">${p.salePrice} ₼</span><span class="price-text">${p.price} ₼</span>`
+          : `<span class="price-text">${p.price} ₼</span>`
+        }</td>
+        <td><span class="cat-pill">${esc(p.category)}</span></td>
+        <td>${badgeHtml}</td>
+        <td class="td-actions">
+          <button class="btn-edit" onclick="openEditModal(${p.id})">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Redaktə
+          </button>
+          <button class="btn-delete" onclick="openDeleteModal(${p.id})">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Sil
+          </button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function updateStats(products) {
+  document.getElementById('stat-total').textContent = products.length;
+  const cats = new Set(products.map(p => p.category));
+  document.getElementById('stat-cats').textContent = cats.size;
+  const latest = products[0];
+  document.getElementById('stat-latest').textContent = latest ? latest.name : '—';
+}
+
+
+/* ---- Search + filter ---- */
+function applyFilters() {
+  const q   = document.getElementById('search-input').value.toLowerCase();
+  const cat = document.getElementById('filter-category').value;
+  const filtered = allProducts.filter(p => {
+    const matchQ   = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+    const matchCat = !cat || p.category === cat;
+    return matchQ && matchCat;
+  });
+  renderTable(filtered);
+}
+document.getElementById('search-input').addEventListener('input', applyFilters);
+document.getElementById('filter-category').addEventListener('change', applyFilters);
+
+/* ============================================================ */
+/*  COLOR MANAGEMENT                                             */
+/* ============================================================ */
+const PRESET_COLORS = [
+  { name: 'Qara',      hex: '#1A1A1A' },
+  { name: 'Ağ',       hex: '#F5F5F5' },
+  { name: 'Bordo',    hex: '#722F37' },
+  { name: 'Tünd Mavi', hex: '#1C3A5B' },
+  { name: 'Bej',      hex: '#D9CCBA' },
+];
+
+let colorList        = [];   // [{name, hex, images:[{src,file,path}]}]
+let activeColorIdx   = null;
+let colorPanelOpen   = false;
+let customPickerOpen = false;
+let cActiveTab       = 'url';
+
+function colorIndexByHex(hex) {
+  return colorList.findIndex(c => c.hex.toLowerCase() === hex.toLowerCase());
+}
+
+function togglePresetColor(hex, name) {
+  const idx = colorIndexByHex(hex);
+  if (idx === -1) {
+    colorList.push({ name, hex, images: [] });
+    activeColorIdx = colorList.length - 1;
+  } else {
+    activeColorIdx = idx;
+  }
+  colorPanelOpen = false; customPickerOpen = false;
+  renderColorSection(); scheduleDraftSave();
+}
+
+function selectColorEntry(idx) {
+  activeColorIdx = idx; colorPanelOpen = false;
+  renderColorSection();
+}
+
+function removeColorEntry(idx) {
+  colorList.splice(idx, 1);
+  if (activeColorIdx >= colorList.length) activeColorIdx = colorList.length - 1;
+  if (colorList.length === 0) activeColorIdx = null;
+  colorPanelOpen = false;
+  renderColorSection(); scheduleDraftSave();
+}
+
+function toggleCustomPicker() {
+  customPickerOpen = !customPickerOpen;
+  renderColorSection();
+}
+
+function addCustomColor() {
+  const nameEl = document.getElementById('cc-name');
+  const hexEl  = document.getElementById('cc-hex');
+  const name   = nameEl ? nameEl.value.trim() : '';
+  const hex    = hexEl  ? hexEl.value : '#000000';
+  if (!name) return;
+  const existing = colorIndexByHex(hex);
+  if (existing !== -1) { activeColorIdx = existing; }
+  else { colorList.push({ name, hex, images: [] }); activeColorIdx = colorList.length - 1; }
+  customPickerOpen = false; colorPanelOpen = false;
+  renderColorSection(); scheduleDraftSave();
+}
+
+function toggleColorImgPanel() {
+  colorPanelOpen = !colorPanelOpen;
+  cActiveTab = 'url';
+  renderColorSection();
+}
+
+function removeColorImg(ci, ii) {
+  colorList[ci].images.splice(ii, 1);
+  renderColorSection(); scheduleDraftSave();
+}
+
+function addColorImgFromUrl() {
+  const el = document.getElementById('c-image-url');
+  const url = el ? el.value.trim() : '';
+  if (!url || activeColorIdx === null) return;
+  colorList[activeColorIdx].images.push({ src: url, file: null, path: null });
+  colorPanelOpen = false;
+  renderColorSection(); scheduleDraftSave();
+}
+
+function addColorImgFromFiles(input) {
+  if (activeColorIdx === null) return;
+  const imgs = colorList[activeColorIdx].images;
+  const toAdd = Array.from(input.files).slice(0, 10 - imgs.length);
+  let loaded = 0;
+  toAdd.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      imgs.push({ src: ev.target.result, file, path: null });
+      if (++loaded === toAdd.length) { colorPanelOpen = false; renderColorSection(); scheduleDraftSave(); }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function switchColorTab(tab) {
+  cActiveTab = tab;
+  const u = document.getElementById('ctab-url');
+  const f = document.getElementById('ctab-file');
+  const ub = document.getElementById('ctab-url-btn');
+  const fb = document.getElementById('ctab-file-btn');
+  if (u) u.style.display = tab === 'url' ? 'flex' : 'none';
+  if (f) f.style.display = tab === 'file' ? 'block' : 'none';
+  if (ub) ub.classList.toggle('active', tab === 'url');
+  if (fb) fb.classList.toggle('active', tab === 'file');
+}
+
+function renderColorSection() {
+  const el = document.getElementById('color-section-inner');
+  if (!el) return;
+
+  const presetHexes = PRESET_COLORS.map(c => c.hex.toLowerCase());
+
+  // Preset swatches
+  let swHtml = PRESET_COLORS.map(c => {
+    const idx     = colorIndexByHex(c.hex);
+    const inList  = idx !== -1;
+    const isAct   = idx === activeColorIdx;
+    let cls = 'color-swatch-admin' + (inList ? ' in-list' : '') + (isAct ? ' active-color' : '');
+    const rmBtn = inList
+      ? `<button type="button" class="color-rm-btn" onclick="event.stopPropagation();removeColorEntry(${idx})">✕</button>` : '';
+    return `<div class="color-swatch-wrap" onclick="togglePresetColor('${c.hex}','${c.name}')">
+      <div class="${cls}" style="background:${c.hex};${c.hex==='#F5F5F5'?'border:1.5px solid #bbb;':''}">${rmBtn}</div>
+      <span class="color-swatch-name${isAct?' active-name':''}">${c.name}</span>
+    </div>`;
+  }).join('');
+
+  // Custom (non-preset) colors
+  colorList.forEach((c, idx) => {
+    if (presetHexes.includes(c.hex.toLowerCase())) return;
+    const isAct = idx === activeColorIdx;
+    swHtml += `<div class="color-swatch-wrap" onclick="selectColorEntry(${idx})">
+      <div class="color-swatch-admin in-list${isAct?' active-color':''}" style="background:${c.hex}">
+        <button type="button" class="color-rm-btn" onclick="event.stopPropagation();removeColorEntry(${idx})">✕</button>
+      </div>
+      <span class="color-swatch-name${isAct?' active-name':''}">${c.name}</span>
+    </div>`;
+  });
+
+  const addBtn = `<button type="button" class="btn-add-color" onclick="toggleCustomPicker()">+ Rəng əlavə et</button>`;
+
+  const pickerHtml = customPickerOpen ? `
+    <div class="color-custom-popup">
+      <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+        <div class="form-group" style="margin-bottom:0;flex:1;min-width:100px">
+          <label>Rəng adı</label>
+          <input type="text" id="cc-name" placeholder="məs. Yaşıl" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--text-mid);margin-bottom:7px">Rəng</label>
+          <input type="color" id="cc-hex" value="#C0272D" style="width:46px;height:40px;padding:3px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;display:block" />
+        </div>
+        <button type="button" class="btn-save" onclick="addCustomColor()" style="padding:9px 16px;font-size:12px">Əlavə et</button>
+      </div>
+    </div>` : '';
+
+  let imgPanelHtml = '';
+  if (activeColorIdx !== null && colorList[activeColorIdx]) {
+    const c    = colorList[activeColorIdx];
+    const imgs = c.images;
+
+    let gridHtml = imgs.map((item, i) => `
+      <div class="img-tile">
+        <img src="${esc(item.src)}" alt="" onerror="this.style.opacity='0.3'" />
+        ${i === 0 ? '<div class="img-tile-cover">Cover</div>' : ''}
+        <button type="button" class="img-tile-rm" onclick="removeColorImg(${activeColorIdx},${i})">✕</button>
+      </div>`).join('');
+    if (imgs.length < 10) {
+      gridHtml += `<div class="img-tile-add${colorPanelOpen?' active':''}" onclick="toggleColorImgPanel()"><span>+</span><span>Şəkil əlavə et</span></div>`;
+    }
+
+    const addPHtml = colorPanelOpen ? `
+      <div class="img-add-panel" style="margin-top:8px">
+        <div class="img-input-tabs">
+          <button type="button" class="img-tab${cActiveTab==='url'?' active':''}" id="ctab-url-btn" onclick="switchColorTab('url')">🔗 URL ilə</button>
+          <button type="button" class="img-tab${cActiveTab==='file'?' active':''}" id="ctab-file-btn" onclick="switchColorTab('file')">📁 Fayl yüklə</button>
+        </div>
+        <div id="ctab-url" style="display:${cActiveTab==='url'?'flex':'none'};gap:8px;align-items:center;margin-top:8px">
+          <input type="url" id="c-image-url" placeholder="https://example.com/image.jpg" style="flex:1" />
+          <button type="button" class="btn-save" onclick="addColorImgFromUrl()" style="padding:9px 16px;font-size:12px;white-space:nowrap">Əlavə et</button>
+        </div>
+        <div id="ctab-file" style="display:${cActiveTab==='file'?'block':'none'};margin-top:8px">
+          <div class="file-drop-zone">
+            <input type="file" id="c-image-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="addColorImgFromFiles(this)" />
+            <div class="file-drop-icon">🖼️</div>
+            <div class="file-drop-text">Şəkil seçmək üçün klikləyin</div>
+            <div class="file-drop-sub">JPG, PNG, WEBP • Birdən çox seçə bilərsiniz</div>
+          </div>
+        </div>
+      </div>` : '';
+
+    imgPanelHtml = `
+      <div class="color-img-panel">
+        <div class="color-panel-label">
+          <div class="color-panel-dot" style="background:${c.hex}${c.hex==='#F5F5F5'?';border:1px solid #bbb':''}"></div>
+          ${c.name} rəngi üçün şəkillər
+        </div>
+        <div class="img-grid">${gridHtml}</div>
+        ${addPHtml}
+      </div>`;
+  }
+
+  const mb = (customPickerOpen || activeColorIdx !== null) ? '8px' : '0';
+  el.innerHTML = `<div class="color-row" style="margin-bottom:${mb}">${swHtml}${addBtn}</div>${pickerHtml}${imgPanelHtml}`;
+}
+
+function resetColorSection() {
+  colorList = []; activeColorIdx = null;
+  colorPanelOpen = false; customPickerOpen = false;
+  renderColorSection();
+}
+
+/* ============================================================ */
+/*  IMAGE MANAGEMENT                                             */
+/* ============================================================ */
+function renderImgGrid() {
+  const grid = document.getElementById('img-grid');
+  let html = imgList.map((item, i) => `
+    <div class="img-tile">
+      <img src="${esc(item.src)}" alt="" onerror="this.style.opacity='0.3'" />
+      ${i === 0 ? '<div class="img-tile-cover">Cover</div>' : ''}
+      <button type="button" class="img-tile-rm" onclick="removeImg(${i})">✕</button>
+    </div>`).join('');
+  if (imgList.length < 10) {
+    html += `<div class="img-tile-add${addPanelOpen ? ' active' : ''}" onclick="toggleAddPanel()"><span>+</span><span>Şəkil əlavə et</span></div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function removeImg(i) { imgList.splice(i, 1); renderImgGrid(); scheduleDraftSave(); }
+
+function toggleAddPanel() {
+  addPanelOpen = !addPanelOpen;
+  document.getElementById('img-add-panel').style.display = addPanelOpen ? 'block' : 'none';
+  if (addPanelOpen) {
+    document.getElementById('p-image-url').value = '';
+    document.getElementById('p-image-file').value = '';
+    document.querySelectorAll('.img-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'url'));
+    document.getElementById('tab-url').classList.add('active');
+    document.getElementById('tab-file').classList.remove('active');
+  }
+  renderImgGrid();
+}
+
+function closeAddPanel() {
+  addPanelOpen = false;
+  document.getElementById('img-add-panel').style.display = 'none';
+  renderImgGrid();
+}
+
+document.querySelectorAll('.img-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const t = tab.dataset.tab;
+    document.querySelectorAll('.img-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+    document.getElementById('tab-url').classList.toggle('active', t === 'url');
+    document.getElementById('tab-file').classList.toggle('active', t === 'file');
+  });
+});
+
+// ---- Size pill toggle ----
+document.querySelectorAll('.size-pill').forEach(btn => {
+  btn.addEventListener('click', () => { btn.classList.toggle('active'); scheduleDraftSave(); });
+});
+function getSelectedSizes() {
+  return Array.from(document.querySelectorAll('.size-pill.active')).map(b => b.dataset.size);
+}
+function setSelectedSizes(sizes) {
+  document.querySelectorAll('.size-pill').forEach(b => b.classList.toggle('active', (sizes || []).includes(b.dataset.size)));
+}
+
+document.getElementById('url-confirm-btn').addEventListener('click', () => {
+  const url = document.getElementById('p-image-url').value.trim();
+  if (!url) return;
+  imgList.push({ src: url, file: null, path: null });
+  closeAddPanel();
+});
+
+document.getElementById('p-image-url').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('url-confirm-btn').click(); }
+});
+
+document.getElementById('p-image-file').addEventListener('change', (e) => {
+  const files = e.target.files;
+  if (!files.length) return;
+  const toAdd = Array.from(files).slice(0, 10 - imgList.length);
+  let loaded = 0;
+  toAdd.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      imgList.push({ src: ev.target.result, file: file, path: null });
+      if (++loaded === toAdd.length) closeAddPanel();
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+/* ============================================================ */
+/*  MODAL — OPEN / CLOSE                                         */
+/* ============================================================ */
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Yeni Məhsul Əlavə Et';
+  document.getElementById('modal-save').textContent  = 'Əlavə Et';
+  document.getElementById('p-id').value         = '';
+  document.getElementById('p-name').value       = '';
+  document.getElementById('p-price').value      = '';
+  document.getElementById('p-sale-price').value = '';
+  document.getElementById('p-stock').value      = '';
+  document.getElementById('p-category').value   = '';
+  document.getElementById('p-badge').value      = '';
+  document.getElementById('p-desc').value       = '';
+  setSelectedSizes([]);
+  resetColorSection();
+  document.getElementById('form-error').style.display = 'none';
+  document.getElementById('draft-bar').style.display = 'none';
+  imgList = []; addPanelOpen = false;
+  document.getElementById('img-add-panel').style.display = 'none';
+  renderImgGrid();
+
+  try {
+    const saved = localStorage.getItem(DRAFT_KEY);
+    if (saved) {
+      restoreDraft(JSON.parse(saved));
+      showToast('📝 Taslak bərpa edildi.', 'info');
+    }
+  } catch(e) {}
+
+  showModal();
+}
+
+function openEditModal(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Məhsulu Redaktə Et';
+  document.getElementById('modal-save').textContent  = 'Yadda Saxla';
+  document.getElementById('p-id').value         = p.id;
+  document.getElementById('p-name').value       = p.name || '';
+  document.getElementById('p-price').value      = p.price || '';
+  document.getElementById('p-sale-price').value = p.salePrice || '';
+  document.getElementById('p-stock').value      = p.stock !== undefined && p.stock !== null ? p.stock : '';
+  document.getElementById('p-category').value   = p.category || '';
+  document.getElementById('p-badge').value      = p.badge || '';
+  document.getElementById('p-desc').value       = p.description || '';
+  setSelectedSizes(p.sizes || []);
+  // Colors
+  colorList = (p.colors || []).map(c => ({
+    name: c.name, hex: c.hex,
+    images: (c.images || []).map(img => ({ src: resolveImg(img), file: null, path: img.startsWith('/uploads') ? img : null }))
+  }));
+  activeColorIdx = colorList.length > 0 ? 0 : null;
+  colorPanelOpen = false; customPickerOpen = false;
+  renderColorSection();
+  document.getElementById('form-error').style.display = 'none';
+
+  const srcList = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+  imgList = srcList.map(img => ({ src: resolveImg(img), file: null, path: img.startsWith('/uploads') ? img : null }));
+  addPanelOpen = false;
+  document.getElementById('img-add-panel').style.display = 'none';
+  renderImgGrid();
+  showModal();
+}
+
+function showModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('add-product-btn').addEventListener('click', openAddModal);
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+
+/* ============================================================ */
+/*  SAVE PRODUCT (create / update)                              */
+/* ============================================================ */
+document.getElementById('modal-save').addEventListener('click', async () => {
+  const btn   = document.getElementById('modal-save');
+  const errEl = document.getElementById('form-error');
+
+  // Basic validation
+  const name     = document.getElementById('p-name').value.trim();
+  const price    = document.getElementById('p-price').value;
+  const category = document.getElementById('p-category').value;
+  if (!name || !price || !category) {
+    errEl.textContent = 'Ad, qiymət və kateqoriya mütləqdir.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  errEl.style.display = 'none';
+  btn.textContent = 'Saxlanılır...';
+  btn.disabled = true;
+
+  try {
+    const formData = new FormData();
+    formData.append('name',        name);
+    formData.append('price',       price);
+    formData.append('salePrice',   document.getElementById('p-sale-price').value);
+    formData.append('stock',       document.getElementById('p-stock').value);
+    formData.append('sizes',       JSON.stringify(getSelectedSizes()));
+    formData.append('category',    category);
+    formData.append('badge',       document.getElementById('p-badge').value);
+    formData.append('description', document.getElementById('p-desc').value.trim());
+
+    const meta = imgList.map(item => ({ type: item.file ? 'file' : 'url', value: item.file ? null : item.src, keepPath: item.path || null }));
+    formData.append('imageMeta', JSON.stringify(meta));
+    imgList.forEach(item => { if (item.file) formData.append('images', item.file); });
+
+    // Colors
+    const colorsData = colorList.map(c => ({
+      name: c.name, hex: c.hex,
+      imageMeta: c.images.map(img => ({ type: img.file ? 'file' : 'url', value: img.file ? null : img.src, keepPath: img.path || null }))
+    }));
+    formData.append('colorsData', JSON.stringify(colorsData));
+    colorList.forEach(c => c.images.forEach(img => { if (img.file) formData.append('colorImages', img.file); }));
+
+    const isEdit = !!editingId;
+    const url    = isEdit ? `${API}/products/${editingId}` : `${API}/products`;
+    const method = isEdit ? 'PUT' : 'POST';
+
+    const res  = await fetch(url, { method, headers: authHeaders(), body: formData });
+    if (await checkAuth(res)) return;
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Xəta baş verdi.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    closeModal();
+    if (!isEdit) clearDraft();
+    showToast(isEdit ? '✅ Məhsul yeniləndi.' : '✅ Məhsul əlavə edildi.', 'success');
+    await loadProducts();
+  } catch {
+    errEl.textContent = 'Server xətası baş verdi.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.textContent = editingId ? 'Yadda Saxla' : 'Əlavə Et';
+    btn.disabled = false;
+  }
+});
+
+/* ============================================================ */
+/*  DRAFT (auto-save)                                           */
+/* ============================================================ */
+const DRAFT_KEY = 'sba_product_draft';
+let draftTimer  = null;
+
+function saveDraft() {
+  if (editingId) return; // yalnız yeni məhsul üçün
+  const draft = {
+    name     : document.getElementById('p-name').value,
+    price    : document.getElementById('p-price').value,
+    salePrice: document.getElementById('p-sale-price').value,
+    category : document.getElementById('p-category').value,
+    badge    : document.getElementById('p-badge').value,
+    stock    : document.getElementById('p-stock').value,
+    sizes    : getSelectedSizes(),
+    colors   : colorList.map(c => ({ name: c.name, hex: c.hex, images: c.images.map(i => ({ src: i.src, path: i.path })) })),
+    desc     : document.getElementById('p-desc').value,
+    images   : imgList.map(item => ({ src: item.src, path: item.path }))
+  };
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch(e) {}
+}
+
+function clearDraft() {
+  localStorage.removeItem(DRAFT_KEY);
+  document.getElementById('draft-bar').style.display = 'none';
+}
+
+function clearDraftAndReset() {
+  clearDraft();
+  imgList = []; addPanelOpen = false;
+  document.getElementById('img-add-panel').style.display = 'none';
+  ['p-name','p-price','p-sale-price','p-stock','p-category','p-badge','p-desc'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  setSelectedSizes([]);
+  resetColorSection();
+  renderImgGrid();
+}
+
+function scheduleDraftSave() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 500);
+}
+
+async function restoreDraft(draft) {
+  document.getElementById('p-name').value      = draft.name      || '';
+  document.getElementById('p-price').value     = draft.price     || '';
+  document.getElementById('p-sale-price').value= draft.salePrice || '';
+  document.getElementById('p-category').value  = draft.category  || '';
+  document.getElementById('p-badge').value     = draft.badge     || '';
+  document.getElementById('p-stock').value     = draft.stock     || '';
+  setSelectedSizes(draft.sizes || []);
+  // Restore colors
+  colorList = [];
+  for (const c of (draft.colors || [])) {
+    const images = [];
+    for (const img of (c.images || [])) {
+      if (img.src && img.src.startsWith('data:')) {
+        try { const blob = await (await fetch(img.src)).blob(); images.push({ src: img.src, file: new File([blob],'img.jpg',{type:blob.type}), path: img.path }); }
+        catch { images.push({ src: img.src, file: null, path: img.path }); }
+      } else if (img.src) { images.push({ src: img.src, file: null, path: img.path }); }
+    }
+    colorList.push({ name: c.name, hex: c.hex, images });
+  }
+  activeColorIdx = colorList.length > 0 ? 0 : null;
+  colorPanelOpen = false; customPickerOpen = false;
+  renderColorSection();
+  document.getElementById('p-desc').value      = draft.desc      || '';
+
+  imgList = [];
+  for (const img of (draft.images || [])) {
+    if (img.src && img.src.startsWith('data:')) {
+      try {
+        const blob = await (await fetch(img.src)).blob();
+        imgList.push({ src: img.src, file: new File([blob], 'image.jpg', { type: blob.type }), path: img.path });
+      } catch { imgList.push({ src: img.src, file: null, path: img.path }); }
+    } else if (img.src) {
+      imgList.push({ src: img.src, file: null, path: img.path });
+    }
+  }
+  renderImgGrid();
+  document.getElementById('draft-bar').style.display = 'block';
+}
+
+// Form sahələrinə avto-saxlama qoş
+['p-name','p-price','p-sale-price','p-stock','p-category','p-badge','p-desc'].forEach(id => {
+  document.getElementById(id).addEventListener('input',  scheduleDraftSave);
+  document.getElementById(id).addEventListener('change', scheduleDraftSave);
+});
+
+/* ============================================================ */
+/*  DELETE                                                       */
+/* ============================================================ */
+function openDeleteModal(id) {
+  const p = allProducts.find(x => x.id === id);
+  deleteId = id;
+  document.getElementById('delete-msg').textContent =
+    `"${p ? p.name : 'Bu məhsul'}" silinəcək. Bu əməliyyat geri alına bilməz.`;
+  document.getElementById('delete-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDeleteModal() {
+  document.getElementById('delete-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  deleteId = null;
+}
+
+document.getElementById('delete-cancel').addEventListener('click', closeDeleteModal);
+document.getElementById('delete-overlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('delete-overlay')) closeDeleteModal();
+});
+
+document.getElementById('delete-confirm').addEventListener('click', async () => {
+  if (!deleteId) return;
+  const btn = document.getElementById('delete-confirm');
+  btn.textContent = 'Silinir...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API}/products/${deleteId}`, {
+      method : 'DELETE',
+      headers: authHeaders(),
+    });
+    if (await checkAuth(res)) return;
+    if (!res.ok) { const d = await res.json(); showToast(d.error || 'Silmə xətası', 'error'); return; }
+
+    closeDeleteModal();
+    showToast('🗑️ Məhsul silindi.', 'info');
+    await loadProducts();
+  } catch {
+    showToast('Server xətası', 'error');
+  } finally {
+    btn.textContent = 'Bəli, Sil';
+    btn.disabled = false;
+  }
+});
+
+/* ============================================================ */
+/*  TOAST                                                        */
+/* ============================================================ */
+function showToast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { requestAnimationFrame(() => t.classList.add('show')); });
+  setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 350);
+  }, 3200);
+}
+
+/* ---- Keyboard shortcuts ---- */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeDeleteModal();
+    closeSettingsModal();
+  }
+});
+
+/* ============================================================ */
+/*  SETTINGS — ŞƏKİL İDARƏETMƏSİ                              */
+/* ============================================================ */
+const CAT_DEFS = [
+  { key: 'libaslar',   label: 'Libaslar' },
+  { key: 'bluz',       label: 'Bluz və Köynəklər' },
+  { key: 'salvarlar',  label: 'Şalvarlar' },
+  { key: 'etekler',    label: 'Ətəklər' },
+  { key: 'kostyumlar', label: 'Kostyumlar' },
+  { key: 'destler',    label: 'Dəstlər' },
+];
+
+const SINGLE_SLOTS = [
+  { id: 'hero',  label: 'Hero (ana banner)',    fieldId: 'si-hero',  urlKey: 'url_hero',  fileKey: 'file_hero'  },
+  { id: 'about', label: 'Haqqımızda şəkli',    fieldId: 'si-about', urlKey: 'url_about', fileKey: 'file_about' },
+];
+
+let _settingsData = {};
+let _activeStab = 'hero';
+
+function resolveS(src) {
+  if (!src) return '';
+  if (src.startsWith('http') || src.startsWith('data:')) return src;
+  if (src.startsWith('/')) return window.location.origin + src;
+  return src;
+}
+
+function sImgRow(containerId, previewId, urlKey, fileKey, currentSrc) {
+  const cur = resolveS(currentSrc || '');
+  return `
+    <img id="${previewId}" src="${esc(cur)}" class="settings-preview" onerror="this.style.opacity='0.25'" />
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+      <div class="form-group" style="margin:0">
+        <label>URL ilə</label>
+        <input type="url" id="${urlKey}" value="${esc(currentSrc || '')}" placeholder="https://..."
+               oninput="document.getElementById('${previewId}').src=this.value;document.getElementById('${previewId}').style.opacity=1" />
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+        <span style="font-size:11px;color:var(--text-muted)">və ya</span>
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+      </div>
+      <label class="settings-file-btn" style="align-self:flex-start">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Fayldan yüklə
+        <input type="file" id="${fileKey}" accept="image/*" style="display:none"
+               onchange="prevSettingFile('${previewId}','${urlKey}',this)" />
+      </label>
+    </div>`;
+}
+
+function prevSettingFile(prevId, urlId, input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const el = document.getElementById(prevId);
+    el.src = e.target.result; el.style.opacity = 1;
+    document.getElementById(urlId).value = '';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function renderSettingsModal() {
+  // Single slots (hero, about)
+  SINGLE_SLOTS.forEach(s => {
+    const cur = _settingsData[s.id + 'Image'] || _settingsData[s.id] || '';
+    document.getElementById(s.fieldId).innerHTML =
+      sImgRow(s.fieldId, 'prev_' + s.id, s.urlKey, s.fileKey, cur);
+  });
+
+  // Categories
+  const imgs = _settingsData.categoryImages || {};
+  document.getElementById('settings-cat-list').innerHTML = CAT_DEFS.map(c => {
+    const cur = resolveS(imgs[c.key] || '');
+    return `
+      <div class="settings-cat-row">
+        <img id="prev_cat_${c.key}" src="${esc(cur)}" class="settings-cat-preview" onerror="this.style.opacity='0.3'" />
+        <div style="flex:1;min-width:0">
+          <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px">${c.label}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="url" id="url_cat_${c.key}" value="${esc(imgs[c.key] || '')}" placeholder="https://..."
+                   style="flex:1;min-width:120px;font-size:12px"
+                   oninput="document.getElementById('prev_cat_${c.key}').src=this.value" />
+            <label class="settings-file-btn">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Fayl
+              <input type="file" id="file_cat_${c.key}" accept="image/*" style="display:none"
+                     onchange="prevSettingFile('prev_cat_${c.key}','url_cat_${c.key}',this)" />
+            </label>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function openSettingsModal() {
+  document.getElementById('settings-overlay').style.display = 'flex';
+  try {
+    const res = await fetch('https://stilbutik-backend.onrender.com/api/settings');
+    _settingsData = await res.json();
+  } catch { _settingsData = {}; }
+  switchStab('hero');
+  renderSettingsModal();
+}
+
+function closeSettingsModal() {
+  document.getElementById('settings-overlay').style.display = 'none';
+}
+
+function switchStab(tab) {
+  _activeStab = tab;
+  document.querySelectorAll('.stab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.stab-content').forEach(d => d.style.display = 'none');
+  document.getElementById('stab-' + tab).style.display = 'block';
+}
+document.querySelectorAll('.stab').forEach(b => b.addEventListener('click', () => switchStab(b.dataset.tab)));
+
+document.getElementById('settings-save').addEventListener('click', async () => {
+  const btn = document.getElementById('settings-save');
+  btn.textContent = 'Saxlanılır...'; btn.disabled = true;
+  try {
+    const fd = new FormData();
+    // Single slots
+    SINGLE_SLOTS.forEach(s => {
+      const fi = document.getElementById(s.fileKey);
+      const ui = document.getElementById(s.urlKey);
+      if (fi?.files[0]) fd.append(s.fileKey, fi.files[0]);
+      else fd.append(s.urlKey, ui?.value.trim() || '');
+    });
+    // Categories
+    CAT_DEFS.forEach(c => {
+      const fi = document.getElementById('file_cat_' + c.key);
+      const ui = document.getElementById('url_cat_' + c.key);
+      if (fi?.files[0]) fd.append('file_cat_' + c.key, fi.files[0]);
+      else fd.append('url_cat_' + c.key, ui?.value.trim() || '');
+    });
+    const token = localStorage.getItem('sba_token');
+    const res = await fetch('https://stilbutik-backend.onrender.com/api/settings', { method: 'PUT', headers: { Authorization: 'Bearer ' + token }, body: fd });
+    if (!res.ok) throw new Error();
+    showToast('✅ Şəkillər yeniləndi.', 'success');
+    closeSettingsModal();
+  } catch {
+    showToast('❌ Xəta baş verdi.', 'error');
+  } finally { btn.textContent = 'Yadda Saxla'; btn.disabled = false; }
+});
+
+document.getElementById('settings-btn').addEventListener('click', openSettingsModal);
+document.getElementById('settings-close').addEventListener('click', closeSettingsModal);
+document.getElementById('settings-cancel').addEventListener('click', closeSettingsModal);
+</script>
+</body>
+</html>
